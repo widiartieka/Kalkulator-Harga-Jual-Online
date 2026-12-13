@@ -2,639 +2,285 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator Harga Jual</title>
 <style>
-  :root {
-    --navy: #1F4E79;
-    --navy-light: #2E6FAD;
-    --blue-pale: #D6E4F0;
-    --green-pale: #E2EFDA;
-    --yellow: #FFF2CC;
-    --amber: #E6B800;
-    --text: #1a1a2e;
-    --text-muted: #5a6478;
-    --border: #cdd5e0;
-    --bg: #f4f7fb;
-    --white: #ffffff;
-    --red: #c0392b;
-    --green: #1a7a4a;
-    --radius: 10px;
-    --shadow: 0 2px 12px rgba(31,78,121,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  header {
-    background: var(--navy);
-    color: #fff;
-    padding: 1.5rem 2rem 1.2rem;
-    display: flex; align-items: center; gap: 1rem;
-  }
-  header svg { opacity: 0.9; }
-  header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
-  header p { font-size: 0.82rem; opacity: 0.7; margin-top: 2px; }
-
-  .tabs {
-    background: var(--navy);
-    display: flex; gap: 0;
-    padding: 0 2rem;
-    border-bottom: 2px solid rgba(255,255,255,0.08);
-  }
-  .tab-btn {
-    background: none; border: none; cursor: pointer;
-    color: rgba(255,255,255,0.55);
-    font-size: 0.88rem; font-weight: 600;
-    padding: 0.75rem 1.4rem;
-    border-bottom: 3px solid transparent;
-    transition: all 0.18s;
-    letter-spacing: 0.01em;
-  }
-  .tab-btn.active { color: #fff; border-bottom-color: #60b4ff; }
-  .tab-btn:hover:not(.active) { color: rgba(255,255,255,0.85); }
-
-  .main { max-width: 780px; margin: 2rem auto; padding: 0 1.2rem 3rem; }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .card {
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    border: 1px solid var(--border);
-    margin-bottom: 1.4rem;
-    overflow: hidden;
-  }
-  .card-head {
-    background: var(--navy);
-    color: #fff;
-    padding: 0.7rem 1.2rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .card-body { padding: 1.2rem 1.4rem; }
-
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-    align-items: center;
-    padding: 0.45rem 0;
-    border-bottom: 1px solid #eef2f7;
-  }
-  .field-row:last-child { border-bottom: none; }
-  .field-label {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-  }
-  .field-label.bold { color: var(--text); font-weight: 600; }
-  .field-input {
-    display: flex; align-items: center; gap: 6px;
-  }
-  .field-input .prefix, .field-input .suffix {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    font-weight: 600;
-    min-width: 20px;
-  }
-  input[type=number] {
-    width: 130px;
-    padding: 5px 8px;
-    border: 1.5px solid var(--border);
-    border-radius: 6px;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #1F4E79;
-    background: var(--yellow);
-    text-align: right;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  input[type=number]:focus { border-color: var(--navy-light); background: #fff; }
-
-  .result-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-    align-items: center;
-    padding: 0.48rem 0;
-    border-bottom: 1px dashed #e8eef5;
-  }
-  .result-row:last-child { border-bottom: none; }
-  .result-row.highlight {
-    background: var(--green-pale);
-    margin: 0 -1.4rem;
-    padding: 0.6rem 1.4rem;
-    border-bottom: none;
-    border-radius: 6px;
-  }
-  .result-row.deduct { }
-  .result-label { font-size: 0.87rem; color: var(--text-muted); }
-  .result-label.bold { font-weight: 700; color: var(--text); }
-  .result-val {
-    font-size: 0.92rem;
-    font-weight: 700;
-    text-align: right;
-    min-width: 110px;
-    color: var(--text);
-  }
-  .result-val.red { color: var(--red); }
-  .result-val.green { color: var(--green); }
-  .result-val.navy { color: var(--navy); }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
-  .metric {
-    background: var(--blue-pale);
-    border-radius: var(--radius);
-    padding: 1rem 1.2rem;
-    text-align: center;
-  }
-  .metric.profit { background: var(--green-pale); }
-  .metric.warn { background: #fff3cd; }
-  .metric label {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--navy);
-    margin-bottom: 6px;
-  }
-  .metric.profit label { color: #1a5c35; }
-  .metric.warn label { color: #856404; }
-  .metric span {
-    display: block;
-    font-size: 1.45rem;
-    font-weight: 800;
-    color: var(--navy);
-  }
-  .metric.profit span { color: var(--green); }
-  .metric.warn span { color: #856404; }
-
-  .info-box {
-    background: var(--blue-pale);
-    border-left: 4px solid var(--navy);
-    border-radius: 0 6px 6px 0;
-    padding: 0.75rem 1rem;
-    font-size: 0.83rem;
-    color: #1a3a5c;
-    line-height: 1.55;
-    margin-top: 0.5rem;
-  }
-  .info-box code {
-    background: rgba(31,78,121,0.1);
-    border-radius: 4px;
-    padding: 1px 5px;
-    font-size: 0.82rem;
-    font-family: monospace;
-  }
-
-  .section-divider {
-    height: 1px;
-    background: var(--border);
-    margin: 0.8rem 0;
-  }
-
-  @media(max-width: 540px) {
-    header { padding: 1rem 1rem 0.9rem; }
-    header h1 { font-size: 1.1rem; }
-    .tabs { padding: 0 0.5rem; }
-    .tab-btn { font-size: 0.78rem; padding: 0.65rem 0.9rem; }
-    .summary-grid { grid-template-columns: 1fr; }
-    input[type=number] { width: 110px; }
-  }
+:root{--maroon:#9b3237;--maroon-d:#7d2529;--cream:#f6efe6;--bg:#faf6f2;--ink:#2a2223;--muted:#7a6a6d;--border:#e6d9d6;--green:#1e7a4c;--green-pale:#e7f4ec;--red:#c0392b;--red-pale:#fbeaea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--maroon);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0}
+header .sub{opacity:.85;font-size:.85rem}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit;font-size:.88rem}
+nav button.active{background:#fff;color:var(--maroon);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:1.2rem;margin:0 0 4px}
+.hint{color:var(--muted);font-size:.8rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+label.f{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #e8b9bc;border-color:var(--maroon)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.seg{display:flex;border:1px solid var(--maroon);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;color:var(--maroon);padding:8px 10px;cursor:pointer;font:inherit;font-size:.86rem}
+.seg button.active{background:var(--maroon);color:#fff;font-weight:600}
+.btn{background:var(--maroon);color:#fff;border:1px solid var(--maroon);border-radius:9px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600;font-size:.88rem}
+.btn:hover{background:var(--maroon-d)}
+.btn.ghost{background:#fff;color:var(--maroon)}
+.btn.ghost:hover{background:var(--cream)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--cream);border-radius:12px;padding:12px}
+.kpi .t{font-size:.75rem;color:var(--muted);font-weight:600}
+.kpi .big{font-size:1.35rem;font-weight:700;color:var(--maroon);margin-top:2px}
+.kpi .note{font-size:.74rem;color:var(--muted)}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--cream);text-align:left;padding:8px;font-size:.76rem;color:var(--muted);position:sticky;top:0}
+td{padding:8px;border-top:1px solid var(--border);vertical-align:middle}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tablewrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:70vh}
+.breakdown td{padding:5px 4px}.breakdown tr.tot td{font-weight:700;border-top:2px solid var(--border)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600}
+.feeRow{display:grid;grid-template-columns:22px 1fr 80px 100px 28px;gap:6px;align-items:center;margin-top:6px}
+.feeRow input[type=checkbox]{width:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;font-size:.88rem}
+.toast.show{opacity:1}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.editing{background:#fff7e6;border:1px solid #f0d08a;border-radius:9px;padding:6px 10px;font-size:.8rem;margin-bottom:6px}
 </style>
 </head>
 <body>
-
 <header>
-  <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-    <rect width="36" height="36" rx="9" fill="rgba(255,255,255,0.12)"/>
-    <path d="M9 27L15 18L21 23L27 12" stroke="#60b4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="27" cy="12" r="2.5" fill="#60b4ff"/>
-    <path d="M9 9v18M9 27h18" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round"/>
-  </svg>
-  <div>
-    <h1>Kalkulator Harga Jual</h1>
-    <p>Analisis margin &amp; harga jual target secara instan</p>
-  </div>
+  <div><h1>Kalkulator Harga Jual</h1><div class="sub">Hitungan pribadi · tersimpan di browser ini</div></div>
+  <nav id="nav"><button data-p="hitung" class="active">Hitung</button><button data-p="daftar">Daftar Produk</button><button data-p="atur">Pengaturan Biaya</button></nav>
 </header>
+<main>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('analisis')">&#9654; Analisis Harga Jual</button>
-  <button class="tab-btn" onclick="switchTab('target')">&#9654; Harga Jual Target</button>
-</div>
-
-<!-- ═══════════════════════ PANEL 1 ═══════════════════════ -->
-<div class="main">
-<div id="panel-analisis" class="panel active">
-
-  <div class="card">
-    <div class="card-head">A. Input Harga &amp; Biaya</div>
-    <div class="card-body">
-
-      <div class="field-row">
-        <span class="field-label">Harga Beli Barang (Modal)</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="a_modal" value="25000" min="0" oninput="calcAnalisis()">
-        </div>
+<!-- ============ HITUNG ============ -->
+<section class="panel active" id="p-hitung">
+  <div class="grid">
+    <div class="card">
+      <div id="editInfo" class="editing" style="display:none"></div>
+      <div class="row">
+        <div style="flex:2"><label class="f" style="margin-top:0">Nama produk</label><input id="nama" placeholder="mis. Skintific 5X Ceramide 30g"></div>
+        <div><label class="f" style="margin-top:0">Brand / catatan</label><input id="brand" list="brandList" placeholder="opsional"><datalist id="brandList"></datalist></div>
       </div>
-      <div class="field-row">
-        <span class="field-label">Harga Jual</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="a_jual" value="35000" min="0" oninput="calcAnalisis()">
-        </div>
+      <label class="f">Jenis penjualan</label>
+      <div class="seg" id="jenis"><button data-q="1" class="active">Satuan</button><button data-q="6">Grosir 6 pcs</button><button data-q="12">Grosir 12 pcs</button><button data-q="24">Grosir 24 pcs</button><button data-q="c">Isi lain…</button></div>
+      <div id="qtyBox" style="display:none"><label class="f">Isi per paket (pcs)</label><input type="number" id="qty" min="1" value="6"></div>
+      <div class="row">
+        <div><label class="f">Modal per pcs (Rp)</label><input type="number" id="modal" min="0" placeholder="0"></div>
+        <div><label class="f">Target margin (%)</label><input type="number" id="margin" step="0.5"></div>
       </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Admin</span>
-        <div class="field-input">
-          <input type="number" id="a_admin" value="18.25" min="0" max="100" step="0.01" oninput="calcAnalisis()">
-          <span class="suffix">%</span>
-        </div>
+      <div class="row">
+        <div><label class="f">Harga coret (opsional, per paket ini)</label><input type="number" id="coret" min="0" placeholder="untuk hitung diskon %"></div>
+        <div><label class="f">Harga jual yang dipakai</label><input type="number" id="jual" min="0" placeholder="otomatis = harga target"></div>
       </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Proses Pesanan</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="a_proses" value="1250" min="0" oninput="calcAnalisis()">
-        </div>
+      <p class="hint" id="jualHint">Kosongkan "Harga jual yang dipakai" supaya mengikuti harga target margin.</p>
+      <div class="toolbar">
+        <button class="btn" id="simpan">Simpan ke daftar</button>
+        <button class="btn ghost" id="baru">Kosongkan form</button>
       </div>
-      <div class="field-row">
-        <span class="field-label">Pajak</span>
-        <div class="field-input">
-          <input type="number" id="a_pajak" value="0.5" min="0" max="100" step="0.01" oninput="calcAnalisis()">
-          <span class="suffix">%</span>
-        </div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi"><div class="t">Harga BEP (untung 0)</div><div class="big" id="kBep">–</div><div class="note" id="kBepN"></div></div>
+        <div class="kpi"><div class="t">Harga sesuai target</div><div class="big" id="kTarget">–</div><div class="note" id="kTargetN"></div></div>
+        <div class="kpi"><div class="t">Untung per pesanan</div><div class="big" id="kLaba">–</div><div class="note" id="kLabaN"></div></div>
       </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Variabel</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="a_var" value="2000" min="0" oninput="calcAnalisis()">
-        </div>
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:600;margin-bottom:6px">Rincian harga jual <span id="rJual"></span></div>
+        <table class="breakdown"><tbody id="rincian"></tbody></table>
+        <p class="hint" id="rNote" style="margin-bottom:0"></p>
       </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Tetap</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="a_tetap" value="1000" min="0" oninput="calcAnalisis()">
-        </div>
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:600;margin-bottom:6px">Perbandingan satuan &amp; grosir <span class="hint">(modal &amp; target margin yang sama)</span></div>
+        <table><thead><tr><th>Isi</th><th class="num">Harga target</th><th class="num">Per pcs</th><th class="num">Untung</th><th class="num">Untung/pcs</th><th></th></tr></thead><tbody id="banding"></tbody></table>
+        <p class="hint" style="margin-bottom:0">Klik "Pakai" untuk menghitung isi tersebut di atas.</p>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="card">
-    <div class="card-head">B. Rincian Potongan Platform</div>
-    <div class="card-body">
-      <div class="result-row">
-        <span class="result-label">Harga Jual</span>
-        <span class="result-val navy" id="r_jual">Rp 35.000</span>
+<!-- ============ DAFTAR ============ -->
+<section class="panel" id="p-daftar">
+  <h2>Daftar Produk</h2>
+  <p class="hint">Untung &amp; margin dihitung ulang otomatis kalau biaya di Pengaturan berubah. Klik baris untuk membuka di kalkulator.</p>
+  <div class="toolbar">
+    <input id="cari" placeholder="Cari produk / brand…" style="max-width:260px">
+    <select id="fJenis" style="max-width:160px"><option value="">Semua jenis</option><option value="1">Satuan</option><option value="6">Grosir 6 pcs</option><option value="12">Grosir 12 pcs</option><option value="24">Grosir 24 pcs</option><option value="c">Isi lain</option></select>
+    <select id="urut" style="max-width:200px"><option value="baru">Terbaru</option><option value="nama">Nama A–Z</option><option value="margin">Margin terkecil</option><option value="untung">Untung terbesar</option></select>
+    <span style="flex:1"></span>
+    <button class="btn ghost sm" id="exCsv">Export Excel (CSV)</button>
+    <button class="btn ghost sm" id="exJson">Backup</button>
+    <label class="btn ghost sm" style="cursor:pointer">Pulihkan<input type="file" id="imJson" accept=".json" hidden></label>
+  </div>
+  <div class="kpis" id="sum" style="margin-bottom:12px"></div>
+  <div class="tablewrap"><table><thead><tr><th>Produk</th><th>Jenis</th><th class="num">Modal/pcs</th><th class="num">Harga jual</th><th class="num">Untung</th><th class="num">Margin</th><th class="num">Harga coret</th><th class="num">Diskon</th><th>Disimpan</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+</section>
+
+<!-- ============ PENGATURAN ============ -->
+<section class="panel" id="p-atur">
+  <h2>Pengaturan Biaya</h2>
+  <p class="hint">Berlaku untuk semua hitungan. Biaya dihitung per pesanan (1 paket grosir = 1 pesanan).</p>
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Biaya platform (% dari harga jual)</b><span class="hint">Total aktif: <b id="feeTot"></b></span></div>
+      <div class="hint" style="display:grid;grid-template-columns:22px 1fr 80px 100px 28px;gap:6px;margin-top:8px"><span></span><span>Nama biaya</span><span>%</span><span>Maks. (Rp)</span><span></span></div>
+      <div id="fees"></div>
+      <button class="btn ghost sm" id="feeAdd" style="margin-top:8px">+ Tambah biaya</button>
+      <p class="hint">Maks. diisi kalau biaya itu punya batas rupiah per pesanan; 0 = tanpa batas.</p>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div><label class="f" style="margin-top:0">Biaya proses pesanan (Rp)</label><input type="number" id="sProses"></div>
+        <div><label class="f" style="margin-top:0">Pajak (% dari penghasilan)</label><input type="number" id="sPajak" step="0.1"></div>
       </div>
-      <div class="result-row deduct">
-        <span class="result-label">(−) Biaya Admin (<span id="r_admin_pct">18,25%</span>)</span>
-        <span class="result-val red" id="r_admin_nom">−Rp 6.388</span>
+      <div class="row">
+        <div><label class="f">Packing satuan (Rp/pesanan)</label><input type="number" id="sVar1"></div>
+        <div><label class="f">Packing grosir (Rp/pesanan)</label><input type="number" id="sVar12"></div>
       </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Setelah Admin</span>
-        <span class="result-val navy" id="r_after_admin">Rp 28.613</span>
+      <div class="row">
+        <div><label class="f">Biaya tetap (Rp/pesanan)</label><input type="number" id="sTetap"></div>
+        <div><label class="f">Target margin bawaan (%)</label><input type="number" id="sMargin" step="0.5"></div>
       </div>
-      <div class="result-row deduct">
-        <span class="result-label">(−) Biaya Proses Pesanan</span>
-        <span class="result-val red" id="r_proses_nom">−Rp 1.250</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Setelah Biaya Proses</span>
-        <span class="result-val navy" id="r_after_proses">Rp 27.363</span>
-      </div>
-      <div class="result-row deduct">
-        <span class="result-label">(−) Pajak (<span id="r_pajak_pct">0,5%</span>)</span>
-        <span class="result-val red" id="r_pajak_nom">−Rp 137</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Pendapatan Bersih</span>
-        <span class="result-val green" id="r_bersih">Rp 27.226</span>
-      </div>
+      <label class="f">Pembulatan harga target</label>
+      <select id="sRound"><option value="0">Tanpa</option><option value="100">ke atas Rp 100</option><option value="500">ke atas Rp 500</option><option value="1000">ke atas Rp 1.000</option></select>
+      <div class="toolbar" style="margin-top:14px"><button class="btn" id="sSave">Simpan pengaturan</button><button class="btn ghost" id="sReset">Kembalikan ke tarif bawaan</button></div>
+      <p class="hint">Tarif bawaan: Biaya Administrasi 8,25%, Gratis Ongkir XTRA 9%, Promo XTRA 4,5%, biaya proses Rp 1.250. Cek lagi kalau Shopee mengubah tarifnya.</p>
     </div>
   </div>
-
-  <div class="card">
-    <div class="card-head">C. Biaya Total &amp; Margin</div>
-    <div class="card-body">
-      <div class="result-row">
-        <span class="result-label">Modal (Harga Beli)</span>
-        <span class="result-val" id="r_modal2">Rp 25.000</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Biaya Variabel</span>
-        <span class="result-val" id="r_var2">Rp 2.000</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Biaya Tetap</span>
-        <span class="result-val" id="r_tetap2">Rp 1.000</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Total Biaya</span>
-        <span class="result-val red" id="r_total_biaya">Rp 28.000</span>
-      </div>
-      <div class="section-divider"></div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Laba Bersih</span>
-        <span class="result-val" id="r_laba">Rp −774</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Margin (%)</span>
-        <span class="result-val" id="r_margin">−2,21%</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="summary-grid">
-    <div class="metric">
-      <label>Harga Jual</label>
-      <span id="s_jual">Rp 35.000</span>
-    </div>
-    <div class="metric">
-      <label>Pendapatan Bersih</label>
-      <span id="s_bersih">Rp 27.226</span>
-    </div>
-    <div class="metric profit" id="s_laba_card">
-      <label>Laba Bersih</label>
-      <span id="s_laba">Rp −774</span>
-    </div>
-    <div class="metric profit" id="s_margin_card">
-      <label>Margin</label>
-      <span id="s_margin">−2,21%</span>
-    </div>
-  </div>
-
-</div>
-
-<!-- ═══════════════════════ PANEL 2 ═══════════════════════ -->
-<div id="panel-target" class="panel">
-
-  <div class="card">
-    <div class="card-head">A. Input</div>
-    <div class="card-body">
-      <div class="field-row">
-        <span class="field-label">Harga Beli Barang (Modal)</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="t_modal" value="25000" min="0" oninput="calcTarget()">
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Admin</span>
-        <div class="field-input">
-          <input type="number" id="t_admin" value="18.25" min="0" max="100" step="0.01" oninput="calcTarget()">
-          <span class="suffix">%</span>
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Proses Pesanan</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="t_proses" value="1250" min="0" oninput="calcTarget()">
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label">Pajak</span>
-        <div class="field-input">
-          <input type="number" id="t_pajak" value="0.5" min="0" max="100" step="0.01" oninput="calcTarget()">
-          <span class="suffix">%</span>
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Variabel</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="t_var" value="2000" min="0" oninput="calcTarget()">
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label">Biaya Tetap</span>
-        <div class="field-input">
-          <span class="prefix">Rp</span>
-          <input type="number" id="t_tetap" value="1000" min="0" oninput="calcTarget()">
-        </div>
-      </div>
-      <div class="field-row">
-        <span class="field-label bold">🎯 Target Margin</span>
-        <div class="field-input">
-          <input type="number" id="t_margin" value="10" min="0" max="100" step="0.1" oninput="calcTarget()">
-          <span class="suffix">%</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-head">B. Harga Jual yang Harus Ditetapkan</div>
-    <div class="card-body">
-
-      <div style="text-align:center; padding: 1.2rem 0 1rem;">
-        <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--navy); margin-bottom:8px;">Harga Jual Target</div>
-        <div id="t_result_big" style="font-size:2.5rem; font-weight:900; color:var(--navy); letter-spacing:-0.03em;">Rp 42.597</div>
-      </div>
-
-      <div class="info-box">
-        <strong>Formula:</strong> HJ = (Biaya Proses × (1 − Pajak) + Total Biaya) ÷ ((1 − Admin) × (1 − Pajak) − Margin Target)
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-head">C. Verifikasi Kalkulasi</div>
-    <div class="card-body">
-      <div class="result-row">
-        <span class="result-label">Harga Jual</span>
-        <span class="result-val navy" id="v_jual">Rp 42.597</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">(−) Biaya Admin</span>
-        <span class="result-val red" id="v_admin">−Rp 7.774</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Setelah Admin</span>
-        <span class="result-val navy" id="v_after_admin">Rp 34.823</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">(−) Biaya Proses</span>
-        <span class="result-val red" id="v_proses">−Rp 1.250</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Setelah Proses</span>
-        <span class="result-val navy" id="v_after_proses">Rp 33.573</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">(−) Pajak</span>
-        <span class="result-val red" id="v_pajak">−Rp 168</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Pendapatan Bersih</span>
-        <span class="result-val green" id="v_bersih">Rp 33.405</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">(−) Total Biaya</span>
-        <span class="result-val red" id="v_total_biaya">−Rp 28.000</span>
-      </div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Laba Bersih</span>
-        <span class="result-val green" id="v_laba">Rp 5.405</span>
-      </div>
-      <div class="section-divider"></div>
-      <div class="result-row highlight">
-        <span class="result-label bold">Margin Aktual</span>
-        <span class="result-val green" id="v_margin_aktual">10,00%</span>
-      </div>
-      <div class="result-row">
-        <span class="result-label">Selisih vs Target</span>
-        <span class="result-val" id="v_selisih">0,00%</span>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div><!-- .main -->
+</section>
+</main>
+<div class="toast" id="toast"></div>
 
 <script>
-const fmt = v => 'Rp ' + Math.round(v).toLocaleString('id-ID');
-const fmtPct = v => v.toFixed(2).replace('.', ',') + '%';
-const fmtPctInput = v => (v*100).toFixed(2).replace('.', ',') + '%';
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
+const pct=n=>(isFinite(n)?n:0).toLocaleString('id-ID',{maximumFractionDigits:2})+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);};
+const LS='kalkulator_harga_pribadi_v1';
+const DEF={fees:[{nama:'Biaya Administrasi',pct:8.25,cap:0,aktif:true},{nama:'Gratis Ongkir XTRA',pct:9,cap:0,aktif:true},{nama:'Promo XTRA',pct:4.5,cap:0,aktif:true}],proses:1250,pajak:0.5,var1:2000,var12:5000,tetap:1000,margin:10,round:1000};
+let st;try{st=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!st||!st.set)st={set:structuredClone(DEF),items:[]};
+const S=()=>st.set;
+function save(){try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){toast('Gagal menyimpan di browser.');}}
 
-function calcAnalisis() {
-  const modal  = +document.getElementById('a_modal').value  || 0;
-  const jual   = +document.getElementById('a_jual').value   || 0;
-  const admin  = (+document.getElementById('a_admin').value || 0) / 100;
-  const proses = +document.getElementById('a_proses').value || 0;
-  const pajak  = (+document.getElementById('a_pajak').value || 0) / 100;
-  const varB   = +document.getElementById('a_var').value    || 0;
-  const tetap  = +document.getElementById('a_tetap').value  || 0;
-
-  const adminNom      = jual * admin;
-  const afterAdmin    = jual - adminNom;
-  const afterProses   = afterAdmin - proses;
-  const pajakNom      = afterProses * pajak;
-  const bersih        = afterProses - pajakNom;
-  const totalBiaya    = modal + varB + tetap;
-  const laba          = bersih - totalBiaya;
-  const margin        = jual > 0 ? (laba / jual) * 100 : 0;
-
-  set('r_jual',       fmt(jual));
-  set('r_admin_pct',  fmtPct(admin*100));
-  set('r_admin_nom',  '−' + fmt(adminNom));
-  set('r_after_admin',fmt(afterAdmin));
-  set('r_proses_nom', '−' + fmt(proses));
-  set('r_after_proses', fmt(afterProses));
-  set('r_pajak_pct',  fmtPct(pajak*100));
-  set('r_pajak_nom',  '−' + fmt(pajakNom));
-  set('r_bersih',     fmt(bersih));
-  set('r_modal2',     fmt(modal));
-  set('r_var2',       fmt(varB));
-  set('r_tetap2',     fmt(tetap));
-  set('r_total_biaya',fmt(totalBiaya));
-
-  const labaEl = document.getElementById('r_laba');
-  labaEl.textContent = (laba < 0 ? '−' : '') + fmt(Math.abs(laba));
-  labaEl.className = 'result-val ' + (laba >= 0 ? 'green' : 'red');
-
-  const marginEl = document.getElementById('r_margin');
-  marginEl.textContent = (margin < 0 ? '' : '') + fmtPct(margin);
-  marginEl.className = 'result-val ' + (margin >= 0 ? 'green' : 'red');
-
-  set('s_jual',   fmt(jual));
-  set('s_bersih', fmt(bersih));
-  const sLaba = document.getElementById('s_laba');
-  sLaba.textContent = (laba < 0 ? '−' : '') + fmt(Math.abs(laba));
-  const sMargin = document.getElementById('s_margin');
-  sMargin.textContent = fmtPct(margin);
-  const sLabaCard = document.getElementById('s_laba_card');
-  const sMarginCard = document.getElementById('s_margin_card');
-  if(laba < 0) {
-    sLabaCard.style.background = '#fde8e8';
-    sLaba.style.color = '#c0392b';
-    sMarginCard.style.background = '#fde8e8';
-    sMargin.style.color = '#c0392b';
-  } else {
-    sLabaCard.style.background = '';
-    sLaba.style.color = '';
-    sMarginCard.style.background = '';
-    sMargin.style.color = '';
-  }
+/* ---------- rumus (sama dengan Kalkulator Harga Jual Online) ---------- */
+// harga jual − biaya admin (dgn batas) − biaya proses = setelah proses; pajak × setelah proses; bersih − (modal + packing + tetap) = untung
+function kOf(it){const q=it.q==='c'?(+it.qty||1):+it.q;return{qty:q,modal:(+it.modal||0)*q,proses:+S().proses||0,pajak:(+S().pajak||0)/100,varB:q>1?+S().var12||0:+S().var1||0,tetap:+S().tetap||0,fees:S().fees.filter(f=>f.aktif)};}
+function analisa(hj,k){
+  const rows=k.fees.map(f=>{let n=hj*f.pct/100;if(f.cap>0)n=Math.min(n,f.cap);return{nama:f.nama,pct:f.pct,nom:n};});
+  const admin=rows.reduce((s,f)=>s+f.nom,0),setelahProses=hj-admin-k.proses,pajak=setelahProses*k.pajak,bersih=setelahProses-pajak,biaya=k.modal+k.varB+k.tetap,laba=bersih-biaya;
+  return{hj,rows,admin,setelahProses,pajak,bersih,biaya,laba,margin:hj>0?laba/hj*100:0};
 }
-
-function calcTarget() {
-  const modal  = +document.getElementById('t_modal').value  || 0;
-  const admin  = (+document.getElementById('t_admin').value || 0) / 100;
-  const proses = +document.getElementById('t_proses').value || 0;
-  const pajak  = (+document.getElementById('t_pajak').value || 0) / 100;
-  const varB   = +document.getElementById('t_var').value    || 0;
-  const tetap  = +document.getElementById('t_tetap').value  || 0;
-  const mg     = (+document.getElementById('t_margin').value || 0) / 100;
-
-  const totalBiaya = modal + varB + tetap;
-  const denominator = (1 - admin) * (1 - pajak) - mg;
-
-  if(denominator <= 0) {
-    set('t_result_big', 'Tidak valid');
-    return;
-  }
-
-  const hj = (proses * (1 - pajak) + totalBiaya) / denominator;
-
-  set('t_result_big', fmt(hj));
-
-  const adminNom    = hj * admin;
-  const afterAdmin  = hj - adminNom;
-  const afterProses = afterAdmin - proses;
-  const pajakNom    = afterProses * pajak;
-  const bersih      = afterProses - pajakNom;
-  const laba        = bersih - totalBiaya;
-  const marginAktual = hj > 0 ? (laba / hj) * 100 : 0;
-  const selisih     = marginAktual - mg * 100;
-
-  set('v_jual',          fmt(hj));
-  set('v_admin',         '−' + fmt(adminNom));
-  set('v_after_admin',   fmt(afterAdmin));
-  set('v_proses',        '−' + fmt(proses));
-  set('v_after_proses',  fmt(afterProses));
-  set('v_pajak',         '−' + fmt(pajakNom));
-  set('v_bersih',        fmt(bersih));
-  set('v_total_biaya',   '−' + fmt(totalBiaya));
-  set('v_laba',          fmt(laba));
-  set('v_margin_aktual', fmtPct(marginAktual));
-  const sel = document.getElementById('v_selisih');
-  sel.textContent = fmtPct(Math.abs(selisih));
-  sel.className = 'result-val ' + (Math.abs(selisih) < 0.01 ? 'green' : 'red');
+function solve(k,mg){const f=h=>analisa(h,k).laba-mg*h;let lo=0,hi=1000;for(let i=0;i<60&&f(hi)<0;i++)hi*=2;if(f(hi)<0)return NaN;for(let i=0;i<100;i++){const m=(lo+hi)/2;if(f(m)>=0)hi=m;else lo=m;}return hi;}
+const rUp=v=>{const r=+S().round||0;return r&&isFinite(v)?Math.ceil(v/r)*r:v;};
+function hitung(it){
+  const k=kOf(it),mg=(it.margin===''||it.margin===undefined?+S().margin:+it.margin)/100;
+  const bep=solve(k,0),tgt=solve(k,mg),target=isFinite(tgt)?rUp(tgt):0,jual=+it.jual>0?+it.jual:target,a=analisa(jual,k);
+  return{k,bep,tgtExact:tgt,target,jual,manual:+it.jual>0,a,disk:+it.coret>0&&jual?1-jual/+it.coret:null};
 }
+const jenisLabel=it=>it.q==='1'?'Satuan':it.q==='c'?`Isi ${+it.qty||1} pcs`:`Grosir ${it.q} pcs`;
 
-function set(id, val) {
-  const el = document.getElementById(id);
-  if(el) el.textContent = val;
+/* ---------- form ---------- */
+let q='1',editId=null;
+function form(){return{nama:$('nama').value.trim(),brand:$('brand').value.trim(),q,qty:$('qty').value,modal:$('modal').value,margin:$('margin').value,coret:$('coret').value,jual:$('jual').value};}
+function setForm(it){$('nama').value=it.nama||'';$('brand').value=it.brand||'';q=it.q||'1';$('qty').value=it.qty||6;$('modal').value=it.modal||'';$('margin').value=it.margin??'';$('coret').value=it.coret||'';$('jual').value=it.jual||'';
+  $('jenis').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.q===q));$('qtyBox').style.display=q==='c'?'block':'none';calc();}
+$('banding').addEventListener('click',e=>{const b=e.target.closest('[data-pakai]');if(!b)return;$('jenis').querySelector(`[data-q="${b.dataset.pakai}"]`).click();});
+$('jenis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;q=b.dataset.q;$('jenis').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));$('qtyBox').style.display=q==='c'?'block':'none';calc();});
+['nama','brand','qty','modal','margin','coret','jual'].forEach(id=>$(id).addEventListener('input',calc));
+function calc(){
+  $('margin').placeholder=String(S().margin);
+  const it=form(),h=hitung(it),pcsNote=v=>h.k.qty>1&&isFinite(v)&&v?`≈ ${rp(v/h.k.qty)} per pcs`:'';
+  if(!(+it.modal>0)){$('banding').innerHTML='';['kBep','kTarget','kLaba'].forEach(i=>$(i).textContent='–');['kBepN','kTargetN','kLabaN'].forEach(i=>$(i).textContent='');$('rincian').innerHTML='<tr><td class="hint">Isi modal per pcs untuk mulai menghitung.</td></tr>';$('rJual').textContent='';$('rNote').textContent='';$('jual').placeholder='otomatis = harga target';return;}
+  $('kBep').textContent=isFinite(h.bep)?rp(rUp(h.bep)):'Tidak valid';$('kBepN').textContent=isFinite(h.bep)?[rUp(h.bep)!==h.bep?'tepat '+rp(h.bep):'',pcsNote(rUp(h.bep))].filter(Boolean).join(' · '):'Biaya % terlalu besar';
+  $('kTarget').textContent=h.target?rp(h.target):'Tidak valid';$('kTargetN').textContent=h.target?[h.target!==h.tgtExact?'tepat '+rp(h.tgtExact):'',pcsNote(h.target)].filter(Boolean).join(' · '):'';
+  $('jual').placeholder=h.target?String(h.target):'';
+  $('kLaba').textContent=(h.a.laba<0?'−':'')+rp(Math.abs(h.a.laba));$('kLaba').className='big '+(h.a.laba>=0?'pos':'neg');
+  $('kLabaN').textContent=`margin ${pct(h.a.margin)}`+(h.disk!==null?` · diskon ${Math.round(h.disk*100)}%`:'');
+  $('rJual').textContent='— '+rp(h.jual)+(h.manual?' (diketik sendiri)':' (harga target)');
+  const r=h.a,tr=(l,v,cls='')=>`<tr class="${cls}"><td>${l}</td><td class="num">${v}</td></tr>`;
+  $('rincian').innerHTML=tr('Harga jual',rp(r.hj))+r.rows.map(f=>tr(`− ${esc(f.nama)} (${pct(f.pct)})`,'− '+rp(f.nom))).join('')+tr('− Biaya proses pesanan','− '+rp(h.k.proses))+tr(`− Pajak (${pct(S().pajak)})`,'− '+rp(r.pajak))+tr('= Diterima bersih',rp(r.bersih),'tot')
+    +tr(`− Modal (${h.k.qty} pcs)`,'− '+rp(h.k.modal))+tr(`− Packing ${h.k.qty>1?'grosir':'satuan'}`,'− '+rp(h.k.varB))+tr('− Biaya tetap','− '+rp(h.k.tetap))+tr('= Untung',`<span class="${r.laba>=0?'pos':'neg'}">${(r.laba<0?'−':'')+rp(Math.abs(r.laba))}</span>`,'tot');
+  $('banding').innerHTML=['1','6','12','24'].map(qq=>{const hh=hitung({...it,q:qq,jual:''});const n=+qq;if(!hh.target)return '';
+    return `<tr${qq===it.q?' style="background:var(--cream)"':''}><td>${qq==='1'?'Satuan':'Grosir '+qq+' pcs'}</td><td class="num"><b>${rp(hh.target)}</b></td><td class="num">${rp(hh.target/n)}</td><td class="num ${hh.a.laba>=0?'pos':'neg'}">${rp(hh.a.laba)}</td><td class="num">${rp(hh.a.laba/n)}</td><td class="num">${qq===it.q?'':`<button class="btn ghost sm" data-pakai="${qq}">Pakai</button>`}</td></tr>`;}).join('');
+  $('rNote').textContent=h.disk!==null?(h.disk<=0?'Harga jual lebih tinggi dari harga coret, jadi tidak bisa jadi diskon.':`Dari harga coret ${rp(+it.coret)} → diskon ${Math.round(h.disk*100)}%.`):'';
 }
+$('simpan').addEventListener('click',()=>{
+  const it=form();if(!it.nama){toast('Isi nama produk dulu.');$('nama').focus();return;}if(!(+it.modal>0)){toast('Isi modal per pcs dulu.');$('modal').focus();return;}
+  if(editId){const o=st.items.find(x=>x.id===editId);Object.assign(o,it,{diubah:Date.now()});toast('Perubahan disimpan.');}
+  else{st.items.unshift({id:Date.now().toString(36),...it,dibuat:Date.now(),diubah:Date.now()});toast('Disimpan ke daftar.');}
+  save();editId=null;$('editInfo').style.display='none';$('simpan').textContent='Simpan ke daftar';renderList();
+});
+$('baru').addEventListener('click',()=>{editId=null;$('editInfo').style.display='none';$('simpan').textContent='Simpan ke daftar';setForm({q:'1'});$('nama').focus();});
+function openItem(id){const it=st.items.find(x=>x.id===id);if(!it)return;editId=id;setForm(it);$('editInfo').style.display='block';$('editInfo').innerHTML=`Sedang mengubah <b>${esc(it.nama)}</b> dari daftar. <a href="#" id="dupe">Simpan sebagai produk baru</a>`;$('simpan').textContent='Simpan perubahan';show('hitung');}
+document.addEventListener('click',e=>{if(e.target.id==='dupe'){e.preventDefault();editId=null;$('editInfo').style.display='none';$('simpan').textContent='Simpan ke daftar';$('simpan').click();}});
 
-function switchTab(name) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('panel-' + name).classList.add('active');
-  event.currentTarget.classList.add('active');
+/* ---------- daftar ---------- */
+['cari','fJenis','urut'].forEach(id=>$(id).addEventListener('input',renderList));
+function filtered(){
+  const c=$('cari').value.trim().toLowerCase(),j=$('fJenis').value,u=$('urut').value;
+  const a=st.items.filter(it=>(!j||it.q===j)&&(!c||(it.nama+' '+it.brand).toLowerCase().includes(c))).map(it=>({it,h:hitung(it)}));
+  a.sort((x,y)=>u==='nama'?x.it.nama.localeCompare(y.it.nama,'id'):u==='margin'?x.h.a.margin-y.h.a.margin:u==='untung'?y.h.a.laba-x.h.a.laba:(y.it.diubah||0)-(x.it.diubah||0));
+  return a;
 }
+const tgl=t=>t?new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'';
+function renderList(){
+  $('brandList').innerHTML=[...new Set(st.items.map(i=>i.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('');
+  const a=filtered();
+  const rugi=a.filter(x=>x.h.a.laba<0).length,avg=a.length?a.reduce((s,x)=>s+x.h.a.margin,0)/a.length:0;
+  $('sum').innerHTML=`<div class="kpi"><div class="t">Produk</div><div class="big">${a.length}</div><div class="note">${st.items.length} total di daftar</div></div>
+    <div class="kpi"><div class="t">Rata-rata margin</div><div class="big">${pct(avg)}</div><div class="note">dengan biaya saat ini</div></div>
+    <div class="kpi"><div class="t">Produk rugi</div><div class="big ${rugi?'neg':'pos'}">${rugi}</div><div class="note">untung minus</div></div>`;
+  if(!a.length){$('list').innerHTML=`<tr><td colspan="10" class="empty">${st.items.length?'Tidak ada yang cocok.':'Belum ada produk. Hitung di tab Hitung lalu klik "Simpan ke daftar".'}</td></tr>`;return;}
+  $('list').innerHTML=a.map(({it,h})=>`<tr data-id="${it.id}" style="cursor:pointer">
+    <td><b>${esc(it.nama)}</b>${it.brand?`<div class="hint">${esc(it.brand)}</div>`:''}</td><td>${jenisLabel(it)}</td>
+    <td class="num">${rp(it.modal)}</td><td class="num"><b>${rp(h.jual)}</b>${h.manual?'':'<div class="hint">target '+pct(it.margin===''?S().margin:+it.margin)+'</div>'}</td>
+    <td class="num ${h.a.laba>=0?'pos':'neg'}"><b>${(h.a.laba<0?'−':'')+rp(Math.abs(h.a.laba))}</b>${h.k.qty>1?`<div class="hint">${rp(h.a.laba/h.k.qty)}/pcs</div>`:''}</td>
+    <td class="num ${h.a.margin>=0?'pos':'neg'}">${pct(h.a.margin)}</td>
+    <td class="num">${+it.coret?rp(it.coret):'–'}</td><td class="num">${h.disk===null?'–':`<span class="${h.disk<=0?'neg':''}">${Math.round(h.disk*100)}%</span>`}</td>
+    <td class="hint">${tgl(it.diubah)}</td><td class="num"><button class="btn ghost sm" data-del>Hapus</button></td></tr>`).join('');
+}
+$('list').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;
+  if(e.target.closest('[data-del]')){const it=st.items.find(x=>x.id===tr.dataset.id);if(confirm(`Hapus "${it.nama}" dari daftar?`)){st.items=st.items.filter(x=>x!==it);if(editId===it.id)editId=null;save();renderList();}return;}
+  openItem(tr.dataset.id);});
+function dl(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+const tgli=()=>new Date().toISOString().slice(0,10);
+$('exCsv').addEventListener('click',()=>{
+  const cell=v=>{v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const head=['Produk','Brand','Jenis','Isi (pcs)','Modal per pcs','Target margin %','Harga jual','Untung','Margin %','Harga coret','Diskon %','Terakhir diubah'];
+  const rows=filtered().map(({it,h})=>[it.nama,it.brand,jenisLabel(it),h.k.qty,+it.modal,it.margin===''?S().margin:+it.margin,Math.round(h.jual),Math.round(h.a.laba),Math.round(h.a.margin*100)/100,+it.coret||'',h.disk===null?'':Math.round(h.disk*100),new Date(it.diubah).toLocaleString('id-ID')]);
+  dl(`daftar harga ${tgli()}.csv`,'﻿sep=;\n'+[head,...rows].map(r=>r.map(cell).join(';')).join('\n'),'text/csv');
+});
+$('exJson').addEventListener('click',()=>dl(`kalkulator-harga-backup ${tgli()}.json`,JSON.stringify(st,null,1),'application/json'));
+$('imJson').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o.set||!Array.isArray(o.items))throw 0;if(!confirm(`Ganti data dengan backup ini (${o.items.length} produk)?`))return;st=o;save();loadSet();renderList();calc();toast('Data dipulihkan.');}catch(err){toast('File backup tidak valid.');}});
 
-calcAnalisis();
-calcTarget();
+/* ---------- pengaturan ---------- */
+let fees=[];
+function loadSet(){const s=S();fees=structuredClone(s.fees);$('sProses').value=s.proses;$('sPajak').value=s.pajak;$('sVar1').value=s.var1;$('sVar12').value=s.var12;$('sTetap').value=s.tetap;$('sMargin').value=s.margin;$('sRound').value=String(s.round);renderFees();}
+function renderFees(){
+  $('fees').innerHTML=fees.map((f,i)=>`<div class="feeRow" data-i="${i}"><input type="checkbox" data-k="aktif" ${f.aktif?'checked':''}><input data-k="nama" value="${esc(f.nama)}"><input type="number" step="0.01" data-k="pct" value="${f.pct}"><input type="number" data-k="cap" value="${f.cap||0}"><button class="btn ghost sm" data-del title="Hapus">×</button></div>`).join('');
+  $('feeTot').textContent=pct(fees.filter(f=>f.aktif).reduce((s,f)=>s+(+f.pct||0),0));
+}
+$('fees').addEventListener('input',e=>{const r=e.target.closest('.feeRow');if(!r)return;const f=fees[+r.dataset.i],k=e.target.dataset.k;f[k]=k==='aktif'?e.target.checked:k==='nama'?e.target.value:+e.target.value||0;$('feeTot').textContent=pct(fees.filter(f=>f.aktif).reduce((s,f)=>s+(+f.pct||0),0));});
+$('fees').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;fees.splice(+e.target.closest('.feeRow').dataset.i,1);renderFees();});
+$('feeAdd').addEventListener('click',()=>{fees.push({nama:'Biaya baru',pct:0,cap:0,aktif:true});renderFees();});
+$('sSave').addEventListener('click',()=>{Object.assign(st.set,{fees:structuredClone(fees),proses:+$('sProses').value||0,pajak:+$('sPajak').value||0,var1:+$('sVar1').value||0,var12:+$('sVar12').value||0,tetap:+$('sTetap').value||0,margin:+$('sMargin').value||0,round:+$('sRound').value||0});save();calc();renderList();toast('Pengaturan disimpan. Semua hitungan ikut diperbarui.');});
+$('sReset').addEventListener('click',()=>{if(!confirm('Kembalikan semua biaya ke tarif bawaan?'))return;st.set=structuredClone(DEF);save();loadSet();calc();renderList();toast('Kembali ke tarif bawaan.');});
+
+/* ---------- nav ---------- */
+function show(p){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='p-'+p));$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));if(p==='daftar')renderList();}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.p);});
+loadSet();calc();renderList();
 </script>
 </body>
 </html>
